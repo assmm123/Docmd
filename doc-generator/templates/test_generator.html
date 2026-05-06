@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocGen - Test Generator</title>
+<link rel="stylesheet" href="/static/css/main.css">
+<style>
+.guide-section{background:#1a1a2e;border:1px solid #333;border-radius:12px;padding:20px;margin-top:20px}
+.guide-section h2{color:#7c3aed;margin-bottom:15px}
+.guide-section h3{color:#a78bfa;margin:15px 0 8px;font-size:14px}
+.guide-section pre{background:#0f0f1a;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;line-height:1.6}
+.guide-section code{color:#f472b6}
+.guide-section table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+.guide-section th{background:#7c3aed;padding:8px;text-align:right}
+.guide-section td{padding:6px 8px;border:1px solid #333}
+.guide-section .scenario{background:#0f0f1a;padding:8px 12px;border-radius:6px;margin:4px 0;font-size:12px}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;justify-content:center}
+.input-group{display:flex;gap:8px;max-width:700px;margin:10px auto}
+.input-group input{flex:1;padding:12px;border-radius:8px;border:1px solid #333;background:#1a1a2e;color:#e0e0e0;font-size:14px}
+.input-group input:focus{outline:none;border-color:#7c3aed}
+.input-group select{padding:12px;border-radius:8px;border:1px solid #333;background:#1a1a2e;color:#e0e0e0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🧪 Test Generator</h1>
+  <p class="subtitle" id="subtitle">مولد الاختبارات الذكي</p>
+  <div class="lang-btns">
+    <button class="lang-btn active" id="btnAr" onclick="switchLang('ar')">AR</button>
+    <button class="lang-btn" id="btnEn" onclick="switchLang('en')">EN</button>
+  </div>
+</div>
+<div class="container">
+
+<div class="input-group">
+  <select id="inputType" onchange="updatePlaceholder()">
+    <option value="path">📂 مسار ملف/مجلد</option>
+    <option value="github">🐙 مستودع GitHub</option>
+  </select>
+  <input type="text" id="testTarget" placeholder="src/auth.py | src/">
+  <input type="file" id="testFile" hidden accept=".py" onchange="handleFileUpload(event)">
+</div>
+<div style="text-align:center;margin:4px 0">
+  <button class="btn btn-sm btn-secondary" onclick="document.getElementById('testFile').click()">📁 رفع ملف</button>
+  <span style="color:#888;font-size:12px;margin:0 8px" id="inputHint">تدعم: ملف .py | مجلد | رابط GitHub</span>
+</div>
+
+<div style="text-align:center;margin:8px 0">
+  <button class="btn btn-primary" onclick="runTestGen()">🔍 Generate Tests</button>
+</div>
+
+<div class="quick-actions">
+  <button class="btn btn-sm btn-secondary" onclick="runFix()">🔧 Fix All</button>
+  <button class="btn btn-sm btn-secondary" onclick="runReport()">📊 Report</button>
+</div>
+
+<div class="loading" id="loading"><div class="spinner"></div><p id="loadingText">جاري التحليل والتوليد...</p></div>
+<div class="status" id="statusMsg"></div>
+
+<div class="results-area" id="resultsArea" style="display:none">
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab active" data-tab="overview" id="tabOv">Overview</button>
+      <button class="tab" data-tab="functions" id="tabFn">Functions</button>
+      <button class="tab" data-tab="tests" id="tabTs">Tests</button>
+      <button class="tab" data-tab="healing" id="tabHl">Healing</button>
+      <button class="tab" data-tab="report" id="tabRp">Report</button>
+    </div>
+  </div>
+  <div class="tab-content active" id="tab-overview"></div>
+  <div class="tab-content" id="tab-functions"></div>
+  <div class="tab-content" id="tab-tests"></div>
+  <div class="tab-content" id="tab-healing"></div>
+  <div class="tab-content" id="tab-report"></div>
+  <div class="export-row">
+    <button class="btn btn-sm btn-secondary" onclick="copyTab()">📋 Copy</button>
+    <button class="btn btn-sm btn-secondary" onclick="exportResult('md')">📥 MD</button>
+    <button class="btn btn-sm btn-secondary" onclick="exportResult('html')">🌐 HTML</button>
+    <button class="btn btn-sm btn-primary" onclick="exportResult('zip')">📦 ZIP</button>
+  </div>
+</div>
+
+<div class="guide-section">
+  <h2 id="guideTitle">📖 دليل الاستخدام</h2>
+  
+  <h3 id="guideAll">📋 جميع الأوامر</h3>
+  <table>
+    <tr><th>#</th><th id="thCmd">الأمر</th><th id="thFunc">الوظيفة</th></tr>
+    <tr><td>1</td><td><code>etest</code></td><td id="td1">تحليل + توليد + إصلاح</td></tr>
+    <tr><td>2</td><td><code>etest -f</code></td><td id="td2">إصلاح اختبارات موجودة</td></tr>
+    <tr><td>3</td><td><code>etest -w</code></td><td id="td3">مراقبة مستمرة</td></tr>
+    <tr><td>4</td><td><code>etest -r</code></td><td id="td4">تقرير وإحصائيات</td></tr>
+    <tr><td>5</td><td><code>etest -i</code></td><td id="td5">اختبار تكامل</td></tr>
+  </table>
+
+  <h3 id="guideAna">📂 تحليل + توليد + إصلاح</h3>
+  <pre><code>etest                  # مشروع كامل
+etest src/auth.py      # ملف واحد
+etest src/             # مجلد
+etest src/ tests/      # عدة مجلدات</code></pre>
+
+  <h3 id="guideFix">🔧 إصلاح</h3>
+  <pre><code>etest -f               # كل الاختبارات
+etest -f tests/x.py    # ملف واحد
+etest -f tests/        # مجلد</code></pre>
+
+  <h3 id="guideWatch">👁️ مراقبة</h3>
+  <pre><code>etest -w               # المجلد الحالي
+etest -w src/          # مجلد محدد</code></pre>
+
+  <h3 id="guideRep">📊 تقرير</h3>
+  <pre><code>etest -r               # تقرير سريع
+etest -r --html        # تقرير HTML</code></pre>
+
+  <h3 id="guideInt">🔗 تكامل</h3>
+  <pre><code>etest -i a.py b.py     # ملفين
+etest -i src/          # مجلد</code></pre>
+
+  <h3 id="guideScen">🖥️ سيناريوهات الاستخدام</h3>
+  <div class="scenario"><code>etest .</code> — <span id="s1">بداية مشروع جديد</span></div>
+  <div class="scenario"><code>etest src/new.py</code> — <span id="s2">كتبت ملف جديد</span></div>
+  <div class="scenario"><code>etest src/services/</code> — <span id="s3">عدلت على مجلد</span></div>
+  <div class="scenario"><code>etest -f tests/</code> — <span id="s4">عندك اختبارات قديمة</span></div>
+  <div class="scenario"><code>etest -w</code> — <span id="s5">شغال وتعدل كثير</span></div>
+  <div class="scenario"><code>etest -i a.py b.py</code> — <span id="s6">تتأكد من تفاعل مكونين</span></div>
+  <div class="scenario"><code>etest -r</code> — <span id="s7">أخر اليوم تشوف الإحصائيات</span></div>
+
+  <h3 id="guideInst">📥 التثبيت</h3>
+  <pre><code>alias etest='python ~/doc-generator/src/testing/emperor/emperor.py'</code></pre>
+</div>
+
+</div>
+<a href="/" class="back" style="text-align:center;display:block;margin-top:20px">← العودة لـ DocGen</a>
+<script src="/static/js/test_generator.js"></script>
+</body>
+</html>

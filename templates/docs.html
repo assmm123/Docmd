@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocGen - Documentation</title>
+<link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body style="padding:20px;max-width:600px;margin:0 auto">
+<a href="/" class="back">← العودة</a>
+<h1>DocGen - الدعم والتثبيت</h1>
+
+<h2>١. التثبيت</h2>
+<pre><code>git clone https://github.com/assmm123/Dokle.git
+cd Dokle
+pip install -r requirements.txt</code></pre>
+
+<h2>٢. التشغيل</h2>
+<pre><code>python main.py
+# افتح http://127.0.0.1:5000</code></pre>
+
+<h2>٣. أوامر Termux</h2>
+<pre><code>python cli.py ta path/     # تحليل
+python cli.py tth path/    # توثيق
+python cli.py go path/     # إنتاجية
+python cli.py all path/    # الكل</code></pre>
+
+<h2>٤. Docker</h2>
+<pre><code>docker build -t docgen .
+docker run -p 5000:5000 docgen</code></pre>
+
+<h2>٥. تثبيت كتطبيق</h2>
+<p>Chrome → Menu → Add to Home Screen</p>
+</body>
+</html>

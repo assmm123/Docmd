@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocGen - Documentation</title>
+<link rel="stylesheet" href="/static/css/main.css">
+<style>
+.guide-section{background:#1a1a2e;border:1px solid #333;border-radius:12px;padding:20px;margin-top:20px}
+.guide-section h2{color:#7c3aed;margin-bottom:15px}
+.guide-section h3{color:#a78bfa;margin:15px 0 8px;font-size:14px}
+.guide-section pre{background:#0f0f1a;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;line-height:1.6}
+.guide-section code{color:#f472b6}
+.guide-section table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+.guide-section th{background:#7c3aed;padding:8px;text-align:right}
+.guide-section td{padding:6px 8px;border:1px solid #333}
+.guide-section .scenario{background:#0f0f1a;padding:8px 12px;border-radius:6px;margin:4px 0;font-size:12px}
+</style>
+</head>
+<body style="padding:20px;max-width:700px;margin:0 auto">
+<a href="/" class="back">← العودة</a>
+
+<h1>📄 DocGen - الدليل الكامل</h1>
+
+<!-- ===== DocGen Guide ===== -->
+<h2 style="color:#7c3aed;margin-top:25px">١. DocGen - توثيق المشاريع</h2>
+
+<h3>التثبيت</h3>
+<pre><code>git clone https://github.com/assmm123/Dokle.git
+cd Dokle
+pip install -r requirements.txt</code></pre>
+
+<h3>التشغيل</h3>
+<pre><code>python main.py
+# افتح http://127.0.0.1:5000</code></pre>
+
+<h3>أوامر Termux</h3>
+<table>
+  <tr><th>الأمر</th><th>الوظيفة</th></tr>
+  <tr><td><code>ta path/</code></td><td>تحليل</td></tr>
+  <tr><td><code>tth path/</code></td><td>توثيق</td></tr>
+  <tr><td><code>go path/</code></td><td>إنتاجية</td></tr>
+  <tr><td><code>all path/</code></td><td>الكل</td></tr>
+</table>
+
+<h3>Docker</h3>
+<pre><code>docker build -t docgen .
+docker run -p 5000:5000 docgen</code></pre>
+
+<h3>تثبيت كتطبيق</h3>
+<p>Chrome → Menu → Add to Home Screen</p>
+
+<!-- ===== Test Generator Guide ===== -->
+<div class="guide-section">
+  <h2>🧪 ٢. Test Generator - مولد الاختبارات</h2>
+  
+  <h3>📋 جميع الأوامر</h3>
+  <table>
+    <tr><th>#</th><th>الأمر</th><th>الوظيفة</th></tr>
+    <tr><td>1</td><td><code>etest</code></td><td>تحليل + توليد + إصلاح</td></tr>
+    <tr><td>2</td><td><code>etest -f</code></td><td>إصلاح اختبارات موجودة</td></tr>
+    <tr><td>3</td><td><code>etest -w</code></td><td>مراقبة مستمرة</td></tr>
+    <tr><td>4</td><td><code>etest -r</code></td><td>تقرير وإحصائيات</td></tr>
+    <tr><td>5</td><td><code>etest -i</code></td><td>اختبار تكامل</td></tr>
+  </table>
+
+  <h3>📂 تحليل + توليد + إصلاح</h3>
+  <pre><code>etest                  # مشروع كامل
+etest src/auth.py      # ملف واحد
+etest src/             # مجلد
+etest src/ tests/      # عدة مجلدات</code></pre>
+
+  <h3>🔧 إصلاح</h3>
+  <pre><code>etest -f               # كل الاختبارات
+etest -f tests/x.py    # ملف واحد
+etest -f tests/        # مجلد</code></pre>
+
+  <h3>👁️ مراقبة</h3>
+  <pre><code>etest -w               # المجلد الحالي
+etest -w src/          # مجلد محدد</code></pre>
+
+  <h3>📊 تقرير</h3>
+  <pre><code>etest -r               # تقرير سريع
+etest -r --html        # تقرير HTML</code></pre>
+
+  <h3>🔗 تكامل</h3>
+  <pre><code>etest -i a.py b.py     # ملفين
+etest -i src/          # مجلد</code></pre>
+
+  <h3>🖥️ سيناريوهات الاستخدام</h3>
+  <div class="scenario"><code>etest .</code> — بداية مشروع جديد</div>
+  <div class="scenario"><code>etest src/new.py</code> — كتبت ملف جديد</div>
+  <div class="scenario"><code>etest src/services/</code> — عدلت على مجلد</div>
+  <div class="scenario"><code>etest -f tests/</code> — عندك اختبارات قديمة</div>
+  <div class="scenario"><code>etest -w</code> — شغال وتعدل كثير</div>
+  <div class="scenario"><code>etest -i a.py b.py</code> — تتأكد من تفاعل مكونين</div>
+  <div class="scenario"><code>etest -r</code> — أخر اليوم تشوف الإحصائيات</div>
+
+  <h3>📥 التثبيت</h3>
+  <pre><code>alias etest='python ~/doc-generator/src/testing/emperor/emperor.py'</code></pre>
+</div>
+
+</body>
+</html>
