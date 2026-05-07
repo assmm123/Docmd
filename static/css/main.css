@@ -108,3 +108,60 @@ code{color:#f472b6}
   .dropzone{padding:20px}
   .card{width:100%;padding:20px}
 }
+
+/* Dropdown Menu */
+.dropdown{position:relative;display:inline-block}
+.dropdown-btn{background:#2d2d3f;color:#e0e0e0;border:1px solid #444;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+.dropdown-content{display:none;position:absolute;top:100%;right:0;background:#1a1a2e;border:1px solid #333;border-radius:8px;min-width:220px;z-index:100;padding:5px 0}
+.dropdown-content a{display:block;padding:8px 16px;color:#888;text-decoration:none;font-size:13px;text-align:right}
+.dropdown-content a:hover{background:#2d2d3f;color:#a78bfa}
+.dropdown:hover .dropdown-content{display:block}
+
+/* Dropdown Menu */
+.dropdown{position:relative;display:inline-block}
+.dropdown-btn{background:#2d2d3f;color:#e0e0e0;border:1px solid #444;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+.dropdown-content{display:none;position:absolute;top:100%;right:0;background:#1a1a2e;border:1px solid #333;border-radius:8px;min-width:220px;z-index:100;padding:5px 0}
+.dropdown-content a{display:block;padding:8px 16px;color:#888;text-decoration:none;font-size:13px;text-align:right}
+.dropdown-content a:hover{background:#2d2d3f;color:#a78bfa}
+.dropdown:hover .dropdown-content{display:block}
+
+.dropdown{position:relative;display:inline-block}
+.dropdown-btn{background:#2d2d3f;color:#e0e0e0;border:1px solid #444;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+.dropdown-content{display:none;position:absolute;top:100%;right:0;background:#1a1a2e;border:1px solid #333;border-radius:8px;min-width:220px;z-index:999;padding:5px 0}
+.dropdown-content a{display:block;padding:8px 16px;color:#888;text-decoration:none;font-size:13px;text-align:right}
+.dropdown-content a:hover{background:#2d2d3f;color:#a78bfa}
+.dropdown:hover .dropdown-content{display:block}
+
+.dropdown{position:absolute;top:10px;right:10px;display:inline-block}
+.dropdown-btn{background:transparent;color:#888;border:1px solid #444;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:18px}
+.dropdown-btn:hover{background:#7c3aed;color:#fff}
+.dropdown-content{display:none;position:absolute;top:100%;right:0;background:#1a1a2e;border:1px solid #333;border-radius:8px;min-width:200px;z-index:999;padding:5px 0}
+.dropdown-content a{display:block;padding:8px 16px;color:#888;text-decoration:none;font-size:13px;text-align:right}
+.dropdown-content a:hover{background:#2d2d3f;color:#a78bfa}
+.dropdown:hover .dropdown-content{display:block}
+
+.overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.popup{background:#1a1a2e;border:1px solid #333;border-radius:16px;padding:25px;width:92%;max-width:380px;position:relative}
+.popup h2{color:#7c3aed;text-align:center;margin-bottom:15px;font-size:1.2em}
+.popup input{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #333;background:#0f0f1a;color:#e0e0e0;font-size:16px;display:block}
+.popup button{width:100%;padding:12px;margin-top:8px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;display:block}
+.popup button:disabled{opacity:0.5}
+.popup .msg{display:none;padding:10px;border-radius:6px;margin-top:10px;font-size:13px;text-align:center}
+.popup .msg.error{background:#7f1d1d;color:#fca5a5;display:block}
+.popup .msg.success{background:#064e3b;color:#6ee7b7;display:block}
+.popup .close-btn{position:absolute;top:10px;left:10px;background:transparent;border:none;color:#888;font-size:20px;cursor:pointer;width:30px;height:30px}
+.popup .tabs{display:flex;margin-bottom:15px;background:#0f0f1a;border-radius:8px;padding:3px}
+.popup .tab{flex:1;padding:8px;border:none;background:transparent;color:#888;cursor:pointer;font-size:12px;border-radius:6px}
+.popup .tab.active{background:#7c3aed;color:#fff}
+.popup .link{color:#888;text-align:center;display:block;margin-top:12px;font-size:12px;cursor:pointer}
+.spinner{display:none;width:20px;height:20px;border:2px solid #333;border-top:2px solid #7c3aed;border-radius:50%;animation:spin 1s linear infinite;margin:10px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.dropdown{position:relative;display:inline-block}
+.dropdown-btn{background:transparent;color:#888;border:1px solid #444;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:18px}
+.dropdown-btn:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.dropdown-content{display:none;position:absolute;top:100%;right:0;background:#1a1a2e;border:1px solid #333;border-radius:8px;min-width:200px;z-index:999;padding:5px 0}
+.dropdown-content a{display:block;padding:8px 16px;color:#888;text-decoration:none;font-size:13px;text-align:right;white-space:nowrap}
+.dropdown-content a:hover{background:#2d2d3f;color:#a78bfa}
+.dropdown:hover .dropdown-content{display:block}

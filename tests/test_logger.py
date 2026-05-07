@@ -4,6 +4,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.utils.logger import *
 from src.utils.logger import ColoredFormatter, LoggerManager
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 class TestGet_logger:
     def test_exists(self):
         assert callable(get_logger)

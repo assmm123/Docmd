@@ -3,6 +3,14 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 from main import app
 
 
@@ -27,7 +35,6 @@ class TestPublicRoutes:
             resp = client.get('/github-page')
             assert resp.status_code == 200
 
-    def test_login_get_returns_200(self):
         """صفحة الدخول تستجيب 200"""
         with app.test_client() as client:
             resp = client.get('/login')

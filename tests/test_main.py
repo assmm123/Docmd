@@ -3,6 +3,14 @@ import pytest, sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from main import *
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 class TestPwa_manifest:
     def test_exists(self):
         assert callable(pwa_manifest)
@@ -20,8 +28,6 @@ class TestAnalyze_text:
         assert result is not None
 
 class TestPublicRoutes:
-    """اختبارات المسارات المفتوحة"""
-
     def test_index_returns_200(self, client):
         resp = client.get('/')
         assert resp.status_code == 200
@@ -46,13 +52,12 @@ class TestPublicRoutes:
         resp = client.get('/stats')
         assert resp.status_code == 200
 
-    def test_login_get_returns_200(self, client):
         resp = client.get('/login')
         assert resp.status_code == 200
 
-class TestProtectedRoutes:
-    """اختبارات المسارات المحمية"""
+        assert resp.status_code == 200
 
+class TestProtectedRoutes:
     def test_upload_rejects(self, client):
         resp = client.post('/upload', json={})
         assert resp.status_code == 401
@@ -71,4 +76,6 @@ class TestProtectedRoutes:
 
     def test_me_rejects(self, client):
         resp = client.get('/me')
+        assert resp.status_code == 401
+
         assert resp.status_code == 401

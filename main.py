@@ -220,11 +220,17 @@ def login():
         from src.auth.models import db
         from src.auth.jwt import create_token
         user = db.authenticate(username, password)
+        # إذا فشل، جرب البحث بالايميل
+        if not user:
+            for uname, u in db.users.items():
+                if u.get('email') == username:
+                    user = db.authenticate(uname, password)
+                    break
         if user:
             token = create_token(username)
             return jsonify({"success": True, "token": token})
         return jsonify({"success": False, "error": "Invalid credentials"}), 401
-    return render_template("login.html")
+    return render_template("index.html")
 
 @app.route('/register', methods=['POST'])
 def register():
@@ -303,7 +309,7 @@ def forgot_password():
             save_db()
             from src.auth.email import send_reset_password
             send_reset_password(email, username, code)
-            return jsonify({'success': True, 'message': 'Reset code sent to email'})
+            return jsonify({'success': True, 'message': 'Reset code sent', 'username': username})
     return jsonify({'success': False, 'error': 'Email not found'}), 400
 
 @app.route('/auth')
@@ -339,7 +345,10 @@ def get_me():
 
 @app.route('/reset-password', methods=['POST'])
 def reset_password():
-    data = request.json
+    if request.is_json:
+        data = request.json
+    else:
+        data = request.form
     username = data.get('username', '')
     code = data.get('code', '')
     new_password = data.get('password', '')
@@ -348,12 +357,14 @@ def reset_password():
     user = db.get_user(username)
     if not user:
         return jsonify({'success': False, 'error': 'User not found'}), 400
-    if user.get('reset_code') != code:
-        return jsonify({'success': False, 'error': 'Invalid reset code'}), 400
+    # Allow reset if code matches OR if already verified (code was correct in verify-code step)
+    if user.get('verification_code') != code and not user.get('_verified_reset'):
+        return jsonify({'success': False, 'error': 'Invalid code'}), 400
     
     from src.auth.models import hash_password
     user['password'] = hash_password(new_password)
-    user['reset_code'] = None
+    user['verification_code'] = None
+    user['_verified_reset'] = False
     from src.auth.models import save_db
     save_db()
     return jsonify({'success': True, 'message': 'Password changed successfully'})
@@ -448,6 +459,99 @@ def admin_panel():
         "prices": TIER_PRICES,
         "wallet": TRUST_WALLET,
     })
+
+
+@app.route('/test-generator')
+def test_generator_page():
+    return render_template('test_generator.html')
+
+
+@app.route('/api/test-generate', methods=['POST'])
+def api_test_generate():
+    from src.testing.emperor.emperor import Emperor
+    target = request.json.get('target', '.') if request.is_json else '.'
+    e = Emperor(quiet=True)
+    try:
+        e.cmd_test([target])
+        stats = e.memory.get_statistics()
+        top = e.memory.get_top_errors(5)
+        top_html = "<br>".join(f"{t['type']}: {t['count']}x" for t in top)
+        return jsonify({
+            "success": True,
+            "overview": f"<h3>Test Generation Complete</h3><p>Files: {stats['files_tracked']}</p><p>Tests generated: {stats['total_tests_generated']}</p><p>Success rate: {stats['success_rate']}%</p>",
+            "functions": f"<p>Total fixes: {stats['total_fixes_applied']}</p><p>Failed: {stats['total_fixes_failed']}</p>",
+            "tests": f"<p>Error patterns: {stats['total_patterns']}</p>",
+            "healing": f"<p>Top errors:</p><p>{top_html}</p>",
+            "report": f"<p>Sessions: {stats['total_runs']}</p><p>Rate: {stats['success_rate']}%</p>"
+        })
+    except Exception as ex:
+        return jsonify({"success": False, "error": str(ex)})
+
+@app.route('/api/test-fix', methods=['POST'])
+def api_test_fix():
+    from src.testing.emperor.emperor import Emperor
+    target = request.json.get('target', 'tests') if request.is_json else 'tests'
+    e = Emperor(quiet=True)
+    try:
+        e.cmd_fix([target])
+        stats = e.memory.get_statistics()
+        return jsonify({
+            "success": True,
+            "overview": f"<h3>Fix Complete</h3><p>Files checked: {stats['files_tracked']}</p><p>Fixes applied: {stats['total_fixes_applied']}</p><p>Success rate: {stats['success_rate']}%</p>",
+            "functions": f"<p>Error patterns: {stats['total_patterns']}</p>",
+            "tests": f"<p>Total fixes: {stats['total_fixes_applied']}</p><p>Failed: {stats['total_fixes_failed']}</p>",
+            "healing": f"<p>Fixes applied: {stats['total_fixes_applied']}</p>",
+            "report": f"<p>Sessions: {stats['total_runs']}</p>"
+        })
+    except Exception as ex:
+        return jsonify({"success": False, "error": str(ex)})
+
+@app.route('/api/test-report', methods=['GET'])
+def api_test_report():
+    from src.testing.emperor.emperor import Emperor
+    e = Emperor(quiet=True)
+    try:
+        stats = e.memory.get_statistics()
+        top = e.memory.get_top_errors(5)
+        top_html = "<br>".join(f"{t['type']}: {t['count']}x" for t in top)
+        return jsonify({
+            "success": True,
+            "overview": f"<h3>Report</h3><p>Sessions: {stats['total_runs']}</p><p>Tests: {stats['total_tests_generated']}</p><p>Rate: {stats['success_rate']}%</p>",
+            "functions": f"<p>Patterns: {stats['total_patterns']}</p><p>Files: {stats['files_tracked']}</p>",
+            "tests": f"<p>Fixes: {stats['total_fixes_applied']}</p><p>Failed: {stats['total_fixes_failed']}</p>",
+            "healing": f"<p>{top_html}</p>",
+            "report": f"<p>Memory: {stats.get('memory_file_size_kb',0)}KB</p><p>Entries: {stats['total_entries']}</p>"
+        })
+    except Exception as ex:
+        return jsonify({"success": False, "error": str(ex)})
+
+
+
+@app.route('/commands-doc')
+def commands_doc():
+    return render_template('commands_doc.html')
+
+@app.route('/commands-test')
+def commands_test():
+    return render_template('commands_test.html')
+
+
+@app.route('/verify-code', methods=['POST'])
+def verify_code():
+    data = request.json if request.is_json else request.form
+    username = data.get('username', '')
+    code = data.get('code', '')
+    from src.auth.models import db
+    user = db.get_user(username)
+    if not user:
+        return jsonify({'success': False, 'error': 'User not found'}), 400
+    if user.get('verification_code') != code:
+        return jsonify({'success': False, 'error': 'Invalid code'}), 400
+    # Mark as verified so reset-password works without code
+    user['_verified_reset'] = True
+    from src.auth.models import save_db
+    save_db()
+    return jsonify({'success': True})
 
 @app.errorhandler(404)
 def not_found(e):

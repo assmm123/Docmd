@@ -1,293 +1,614 @@
-var currentLang=localStorage.getItem('docgen_lang')||'ar';
-var files=[],allDocs={},analysisData={},activeTab='overview';
+/**
+ * DocGen - Smart Documentation Generator
+ * Arabic / English support
+ */
 
-var T={
-  ar:{
-    generating:'جاري التوليد...',noContent:'لا يوجد محتوى',copied:'✓ تم النسخ!',
-    tabCopied:'تم نسخ التبويب',copyTab:'📋 نسخ',
-    overview:'Overview',readme:'README',architecture:'Architecture',
-    api:'API',files:'Files',production:'Production',
-    ok:'تم!',fail:'فشل',noFiles:'لا ملفات صالحة',selectFiles:'أضف ملفات أولاً',
-    pdfFail:'فشل تصدير PDF',zipFail:'فشل تصدير ZIP',downloaded:'تم التحميل',
-    filesLbl:'ملفات',funcs:'دوال',classes:'كلاسات',lines:'أسطر',
-    totalFiles:'إجمالي الملفات',totalFuncs:'إجمالي الدوال',
-    totalClasses:'إجمالي الكلاسات',totalLines:'إجمالي الأسطر',
-    prodTitle:'📊 تقييم الإنتاجية',prodReady:'جاهز للإنتاج',
-    prodNeedsWork:'يحتاج عمل',prodNotReady:'غير جاهز',
-    checkFunctions:'الدوال مكتشفة',checkReadme:'توثيق README',
-    checkApi:'توثيق API',checkClasses:'الكلاسات',checkSize:'حجم المشروع',
-    funcsFound:'دوال مكتشفة',noFuncs:'لا دوال',
-    readmeOk:'README مولّد',readmeNo:'لا README',
-    apiOk:'API مولّد',apiNo:'لا API',
-    classesOk:'كلاسات',classesNo:'لا كلاسات',
-    sizeOk:'ملفات',sizeNo:'مشروع صغير',
-    projectStructure:'هيكل المشروع',features:'الميزات الرئيسية',
-    keyClasses:'الكلاسات الرئيسية',stats:'إحصائيات',
-    title:'مولد توثيق احترافي بالذكاء الاصطناعي',
-    dropText:'اسحب الملفات هنا أو اضغط للتصفح',
-    dropHint:'Python .py | JavaScript .js | HTML .html | CSS .css',
-    showSupported:'عرض الملفات المدعومة',hideSupported:'إخفاء الملفات المدعومة',
-    generateAll:'توليد الكل',clear:'مسح',install:'📲 تثبيت',docs:'📄 توثيق',
-    language:'English',langCode:'en',
-    appInstalled:'✓ تم تثبيت التطبيق',appAlreadyInstalled:'✓ التطبيق مثبت مسبقاً',
-    installing:'✓ جاري التثبيت...',tapToInstall:'اضغط مطولاً على الصفحة ← إضافة للشاشة الرئيسية',
-  },
-  en:{
-    generating:'Generating...',noContent:'No content',copied:'✓ Copied!',
-    tabCopied:'Tab Copied',copyTab:'📋 Copy',
-    overview:'Overview',readme:'README',architecture:'Architecture',
-    api:'API',files:'Files',production:'Production',
-    ok:'Done!',fail:'Failed',noFiles:'No valid files',selectFiles:'Add files first',
-    pdfFail:'PDF export failed',zipFail:'ZIP export failed',downloaded:'Downloaded',
-    filesLbl:'Files',funcs:'Functions',classes:'Classes',lines:'Lines',
-    totalFiles:'Total Files',totalFuncs:'Total Functions',
-    totalClasses:'Total Classes',totalLines:'Total Lines',
-    prodTitle:'📊 Production Score',prodReady:'PRODUCTION READY',
-    prodNeedsWork:'NEEDS WORK',prodNotReady:'NOT READY',
-    checkFunctions:'Functions Detected',checkReadme:'README Documentation',
-    checkApi:'API Documentation',checkClasses:'Classes Structure',checkSize:'Project Size',
-    funcsFound:'functions found',noFuncs:'No functions detected',
-    readmeOk:'README generated',readmeNo:'No README',
-    apiOk:'API docs generated',apiNo:'No API docs',
-    classesOk:'classes',classesNo:'No classes detected',
-    sizeOk:'files',sizeNo:'Small project',
-    projectStructure:'Project Structure',features:'Key Features',
-    keyClasses:'Key Classes',stats:'Stats',
-    title:'AI-Powered Documentation Generator',
-    dropText:'Drop files here or click to browse',
-    dropHint:'Python .py | JavaScript .js | HTML .html | CSS .css',
-    showSupported:'Show supported files',hideSupported:'Hide supported files',
-    generateAll:'Generate All',clear:'Clear',install:'📲 Install',docs:'📄 Docs',
-    language:'العربية',langCode:'ar',
-    appInstalled:'✓ App installed successfully',appAlreadyInstalled:'✓ App already installed',
-    installing:'✓ Installing...',tapToInstall:'Tap and hold page → Add to Home Screen',
-  }
+// ============================================================
+// اللغة
+// ============================================================
+
+var currentLang = localStorage.getItem('docgen_lang') || 'ar';
+
+var TRANSLATIONS = {
+    ar: {
+        title: 'DocGen - مولد التوثيق الذكي',
+        subtitle: 'مولد توثيق احترافي بالذكاء الاصطناعي',
+        dropText: 'اسحب الملفات هنا أو اضغط للتصفح',
+        dropHint: 'Python .py | JavaScript .js | HTML .html | CSS .css',
+        showSupported: 'عرض الملفات المدعومة',
+        hideSupported: 'إخفاء الملفات المدعومة',
+        generateAll: 'توليد الكل',
+        clear: 'مسح',
+        install: '📲 تثبيت',
+        docs: '📄 توثيق',
+        githubLink: 'تحليل مستودع GitHub',
+        generating: 'جاري التوليد...',
+        noContent: 'لا يوجد محتوى',
+        copied: '✓ تم النسخ!',
+        readme: 'README',
+        api: 'API',
+        wiki: 'Wiki',
+        changelog: 'Changelog',
+        exportMd: '📥 MD',
+        exportHtml: '🌐 HTML',
+        exportPdf: '📕 PDF',
+        exportZip: '📦 ZIP',
+        ok: 'تم!',
+        fail: 'فشل',
+        noFiles: 'لا ملفات صالحة',
+        selectFiles: 'أضف ملفات أولاً',
+        pdfFail: 'فشل تصدير PDF',
+        zipFail: 'فشل تصدير ZIP',
+        nothingToCopy: 'لا يوجد محتوى للنسخ',
+        copyFailed: 'فشل النسخ',
+        copySuccess: 'تم النسخ!',
+        appInstalled: '✓ تم تثبيت التطبيق',
+        appAlreadyInstalled: '✓ التطبيق مثبت مسبقاً',
+        installing: '✓ جاري التثبيت...',
+        tapToInstall: 'اضغط مطولاً على الصفحة ← إضافة للشاشة الرئيسية',
+        funcs: 'دوال',
+        classes: 'كلاسات',
+        lines: 'أسطر',
+        files: 'ملفات',
+        supportedExtensions: 'الامتدادات المدعومة',
+        blockedExtensions: 'الممنوع',
+        language: 'English',
+        langCode: 'en'
+    },
+    en: {
+        title: 'DocGen - Smart Documentation Generator',
+        subtitle: 'AI-Powered Professional Documentation',
+        dropText: 'Drop files here or click to browse',
+        dropHint: 'Python .py | JavaScript .js | HTML .html | CSS .css',
+        showSupported: 'Show supported files',
+        hideSupported: 'Hide supported files',
+        generateAll: 'Generate All',
+        clear: 'Clear',
+        install: '📲 Install',
+        docs: '📄 Docs',
+        githubLink: 'Analyze GitHub Repository',
+        generating: 'Generating...',
+        noContent: 'No content',
+        copied: '✓ Copied!',
+        readme: 'README',
+        api: 'API',
+        wiki: 'Wiki',
+        changelog: 'Changelog',
+        exportMd: '📥 MD',
+        exportHtml: '🌐 HTML',
+        exportPdf: '📕 PDF',
+        exportZip: '📦 ZIP',
+        ok: 'Done!',
+        fail: 'Failed',
+        noFiles: 'No valid files',
+        selectFiles: 'Add files first',
+        pdfFail: 'PDF export failed',
+        zipFail: 'ZIP export failed',
+        nothingToCopy: 'Nothing to copy',
+        copyFailed: 'Copy failed',
+        copySuccess: 'Copied!',
+        appInstalled: '✓ App installed successfully',
+        appAlreadyInstalled: '✓ App already installed',
+        installing: '✓ Installing...',
+        tapToInstall: 'Tap and hold page → Add to Home Screen',
+        funcs: 'Functions',
+        classes: 'Classes',
+        lines: 'Lines',
+        files: 'Files',
+        supportedExtensions: 'Supported extensions',
+        blockedExtensions: 'Blocked',
+        language: 'العربية',
+        langCode: 'ar'
+    }
 };
 
-function Txt(key){return (T[currentLang]&&T[currentLang][key])||key}
-function D(id){return document.getElementById(id)}
-
-function switchLang(lang){
-  currentLang=lang;localStorage.setItem('docgen_lang',lang);
-  document.getElementById('btnAr').classList.remove('active');
-  document.getElementById('btnEn').classList.remove('active');
-  if(lang==='ar'){document.getElementById('btnAr').classList.add('active');document.body.dir='rtl'}
-  else{document.getElementById('btnEn').classList.add('active');document.body.dir='ltr'}
-  applyLang()
+function T(key) {
+    return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || key;
 }
 
-function applyLang(){
-  var el=document.querySelector('.subtitle');if(el)el.textContent=Txt('title');
-  el=document.querySelector('.dropzone .text');if(el)el.textContent=Txt('dropText');
-  el=document.querySelector('.dropzone .hint');if(el)el.textContent=Txt('dropHint');
-  el=D('btnHelp');if(el)el.textContent=Txt('showSupported');
-  el=D('btnGenerateAll');if(el)el.textContent=Txt('generateAll');
-  el=D('btnClear');if(el)el.textContent=Txt('clear');
-  el=D('btnLang');if(el)el.textContent=Txt('language');
-  var tabs=document.querySelectorAll('.tab');
-  var keys=['overview','readme','architecture','api','files','production'];
-  for(var i=0;i<tabs.length;i++){tabs[i].textContent=Txt(keys[i])}
+function switchLang(lang) {
+    currentLang = lang;
+    localStorage.setItem('docgen_lang', lang);
+    applyLang();
 }
+
+function applyLang() {
+    var el;
+    el = document.getElementById('btnLang');
+    if (el) el.textContent = T('language');
+    el = document.getElementById('btnGenerateAll');
+    if (el) el.textContent = T('generateAll');
+    el = document.getElementById('btnClear');
+    if (el) el.textContent = T('clear');
+    el = document.getElementById('btnHelp');
+    if (el) {
+        var helpBox = document.getElementById('helpBox');
+        if (helpBox && helpBox.style.display == 'block') {
+            el.textContent = T('hideSupported');
+        } else {
+            el.textContent = T('showSupported');
+        }
+    }
+    el = document.querySelector('.dropzone .text');
+    if (el) el.textContent = T('dropText');
+    el = document.querySelector('.dropzone .hint');
+    if (el) el.textContent = T('dropHint');
+    el = document.querySelector('.loading p');
+    if (el) el.textContent = T('generating');
+    el = document.querySelector('.subtitle');
+    if (el) el.textContent = T('subtitle');
+    
+    // أزرار التبويب
+    var tabs = document.querySelectorAll('.tab');
+    var tabLabels = ['readme', 'api', 'wiki', 'changelog'];
+    for (var i = 0; i < tabs.length && i < tabLabels.length; i++) {
+        tabs[i].childNodes[0].textContent = T(tabLabels[i]);
+    }
+    
+    // أزرار التصدير
+    el = document.getElementById('btnMD');
+    if (el) el.textContent = T('exportMd');
+    el = document.getElementById('btnHTML');
+    if (el) el.textContent = T('exportHtml');
+    el = document.getElementById('btnPDF');
+    if (el) el.textContent = T('exportPdf');
+    el = document.getElementById('btnZIP');
+    if (el) el.textContent = T('exportZip');
+}
+
+// ============================================================
+// PWA
+// ============================================================
 
 var deferredPrompt;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e});
-window.addEventListener('appinstalled',function(){
-  var s=D('pwaStatus');if(!s)return;
-  s.style.display='block';s.style.background='#059669';s.textContent=Txt('appInstalled');
-  setTimeout(function(){s.style.display='none'},3000);
+window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
 });
 
-function installApp(){
-  var s=D('pwaStatus');if(!s)return;
-  if(window.matchMedia('(display-mode: standalone)').matches){
-    s.style.display='block';s.style.background='#059669';s.textContent=Txt('appAlreadyInstalled');
-    setTimeout(function(){s.style.display='none'},2000);
-  }else if(deferredPrompt){
-    deferredPrompt.prompt();deferredPrompt.userChoice.then(function(r){
-      if(r.outcome==='accepted'){s.style.display='block';s.style.background='#059669';s.textContent=Txt('installing');setTimeout(function(){s.style.display='none'},2000)}
+window.addEventListener('appinstalled', function() {
+    var s = document.getElementById('pwaStatus');
+    if (s) {
+        s.style.display = 'block';
+        s.style.background = '#059669';
+        s.textContent = T('appInstalled');
+        setTimeout(function() { s.style.display = 'none'; }, 3000);
+    }
+});
+
+function installApp() {
+    var s = document.getElementById('pwaStatus');
+    if (!s) return;
+    
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+        s.style.display = 'block';
+        s.style.background = '#059669';
+        s.textContent = T('appAlreadyInstalled');
+        setTimeout(function() { s.style.display = 'none'; }, 2000);
+    } else if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(result) {
+            if (result.outcome === 'accepted') {
+                s.style.display = 'block';
+                s.style.background = '#059669';
+                s.textContent = T('installing');
+                setTimeout(function() { s.style.display = 'none'; }, 2000);
+            }
+        });
+    } else {
+        s.style.display = 'block';
+        s.style.background = '#059669';
+        s.textContent = T('tapToInstall');
+        setTimeout(function() { s.style.display = 'none'; }, 3000);
+    }
+}
+
+// ============================================================
+// الملفات
+// ============================================================
+
+var files = [], allDocs = {};
+function D(id) { return document.getElementById(id); }
+
+var dropzone = D('dropzone');
+var fileInput = D('fileInput');
+if (dropzone && fileInput) {
+    dropzone.onclick = function() { fileInput.click(); };
+    dropzone.ondragover = function(e) { e.preventDefault(); dropzone.classList.add('dragover'); };
+    dropzone.ondragleave = function() { dropzone.classList.remove('dragover'); };
+    dropzone.ondrop = function(e) { e.preventDefault(); dropzone.classList.remove('dragover'); addFiles(e.dataTransfer.files); };
+    fileInput.onchange = function(e) { addFiles(e.target.files); };
+}
+
+function addFiles(fl) {
+    for (var i = 0; i < fl.length; i++) {
+        var f = fl[i];
+        if (!files.find(function(x) { return x.name == f.name; })) {
+            files.push({ name: f.name, file: f });
+        }
+    }
+    showFiles();
+}
+
+function showFiles() {
+    var html = '';
+    for (var i = 0; i < files.length; i++) {
+        html += '<span class="file-item" onclick="analyzeOne(' + i + ')">' + files[i].name + ' <span onclick="event.stopPropagation();removeFile(' + i + ')" style="color:#f472b6;cursor:pointer">×</span></span>';
+    }
+    D('fileList').innerHTML = html;
+    var btnRow = D('actionBtns');
+    if (btnRow) btnRow.style.display = files.length ? 'flex' : 'none';
+}
+
+function removeFile(i) {
+    files.splice(i, 1);
+    showFiles();
+}
+
+function clearAll() {
+    files = [];
+    showFiles();
+    D('resultsArea').style.display = 'none';
+    D('statsBar').style.display = 'none';
+    allDocs = {};
+}
+
+// ============================================================
+// API
+// ============================================================
+
+async function analyzeOne(i) {
+    var f = files[i];
+    if (!f) return;
+    D('loading').style.display = 'block';
+    D('resultsArea').style.display = 'none';
+    try {
+        var text = await f.file.text();
+        await fetch('/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify({ files: [{ filename: f.name, content: text }] })
+        });
+        var r = await fetch('/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify({ filenames: [f.name], mode: 'single', language: currentLang, doc_types: ['readme', 'api', 'wiki', 'changelog'] })
+        });
+        var d = await r.json();
+        if (d.success) {
+            allDocs = d.docs;
+            showDocs();
+            showStats(d.stats);
+        } else {
+            alert(d.error || T('fail'));
+        }
+    } catch(e) {
+        alert(e.message);
+    }
+    D('loading').style.display = 'none';
+}
+
+async function generateAll() {
+    if (!files.length) { alert(T('selectFiles')); return; }
+    D('loading').style.display = 'block';
+    D('resultsArea').style.display = 'none';
+    try {
+        var uploadData = { files: [] };
+        for (var i = 0; i < files.length; i++) {
+            uploadData.files.push({ filename: files[i].name, content: await files[i].file.text() });
+        }
+        await fetch('/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify(uploadData)
+        });
+        var r = await fetch('/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify({ filenames: files.map(function(f) { return f.name; }), mode: 'merge', language: currentLang, doc_types: ['readme', 'api', 'wiki', 'changelog'] })
+        });
+        var d = await r.json();
+        if (d.success) {
+            allDocs = d.docs;
+            showDocs();
+            showStats(d.stats);
+        } else {
+            alert(d.error || T('fail'));
+        }
+    } catch(e) {
+        alert(e.message);
+    }
+    D('loading').style.display = 'none';
+}
+
+// ============================================================
+// عرض النتائج
+// ============================================================
+
+function showStats(s) {
+    D('statFiles').textContent = s.files_analyzed || 0;
+    D('statFuncs').textContent = s.total_functions || 0;
+    D('statClasses').textContent = s.total_classes || 0;
+    D('statLines').textContent = s.total_lines || 0;
+    D('statsBar').style.display = 'flex';
+}
+
+function showDocs() {
+    var readme = [], api = [], wiki = [], changelog = [];
+    for (var k in allDocs) {
+        var v = allDocs[k];
+        if (k.toLowerCase().indexOf('readme') >= 0) readme.push(v);
+        else if (k.toLowerCase().indexOf('api') >= 0) api.push(v);
+        else if (k.toLowerCase().indexOf('wiki') >= 0) wiki.push(v);
+        else if (k.toLowerCase().indexOf('changelog') >= 0) changelog.push(v);
+    }
+    D('tab-readme').innerHTML = fmt(readme.join('<hr>') || '<p style="color:#555">' + T('noContent') + '</p>');
+    D('tab-api').innerHTML = fmt(api.join('<hr>') || '<p style="color:#555">' + T('noContent') + '</p>');
+    D('tab-wiki').innerHTML = fmt(wiki.join('<hr>') || '<p style="color:#555">' + T('noContent') + '</p>');
+    D('tab-changelog').innerHTML = fmt(changelog.join('<hr>') || '<p style="color:#555">' + T('noContent') + '</p>');
+    D('resultsArea').style.display = 'block';
+}
+
+function fmt(t) {
+    if (!t) return '';
+    return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/### (.*)/g, '<h3>$1</h3>')
+        .replace(/## (.*)/g, '<h2>$1</h2>')
+        .replace(/# (.*)/g, '<h1>$1</h1>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/!\[.*?\]\(.*?\)/g, '')
+        .replace(/\n/g, '<br>');
+}
+
+// ============================================================
+// نسخ وتصدير
+// ============================================================
+
+function copyTab(tab) {
+    var el = D('tab-' + tab);
+    if (!el || !el.textContent) {
+        alert(T('nothingToCopy'));
+        return;
+    }
+    navigator.clipboard.writeText(el.textContent).then(function() {
+        var t = D('copyToast');
+        if (t) {
+            t.textContent = T('copySuccess');
+            t.classList.add('show');
+            setTimeout(function() { t.classList.remove('show'); }, 1500);
+        }
+    }).catch(function() {
+        alert(T('copyFailed'));
     });
+}
+
+function dl(c, n, t) {
+    var b = new Blob([c], { type: t });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = n;
+    a.click();
+}
+
+// ============================================================
+// مساعدة
+// ============================================================
+
+function toggleHelp() {
+    var box = D('helpBox');
+    var btn = D('btnHelp');
+    if (box.style.display == 'none' || !box.style.display) {
+        box.style.display = 'block';
+        if (btn) btn.textContent = T('hideSupported');
+    } else {
+        box.style.display = 'none';
+        if (btn) btn.textContent = T('showSupported');
+    }
+}
+
+// ============================================================
+// تهيئة
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    applyLang();
+
+    var btnGenerateAll = D('btnGenerateAll');
+    if (btnGenerateAll) btnGenerateAll.onclick = generateAll;
+
+    var btnClear = D('btnClear');
+    if (btnClear) btnClear.onclick = clearAll;
+
+    var btnMD = D('btnMD');
+    if (btnMD) btnMD.onclick = async function() {
+        var r = await fetch('/export?format=markdown', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify({ docs: allDocs })
+        });
+        if (r.ok) dl(await r.text(), 'docs.md', 'text/markdown');
+    };
+
+    var btnHTML = D('btnHTML');
+    if (btnHTML) btnHTML.onclick = async function() {
+        var r = await fetch('/export?format=html', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify({ docs: allDocs })
+        });
+        if (r.ok) dl(await r.text(), 'docs.html', 'text/html');
+    };
+
+    var btnPDF = D('btnPDF');
+    if (btnPDF) btnPDF.onclick = async function() {
+        var r = await fetch('/export?format=pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify({ docs: allDocs })
+        });
+        if (r.ok) dl(await r.blob(), 'docs.pdf', 'application/pdf');
+        else alert(T('pdfFail'));
+    };
+
+    var btnZIP = D('btnZIP');
+    if (btnZIP) btnZIP.onclick = async function() {
+        var r = await fetch('/export?format=zip', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: JSON.stringify({ docs: allDocs })
+        });
+        if (r.ok) dl(await r.blob(), 'docs.zip', 'application/zip');
+        else alert(T('zipFail'));
+    };
+
+    // تبويبات
+    document.querySelectorAll('.tab').forEach(function(t) {
+        t.onclick = function(e) {
+            if (e.target.tagName == 'SPAN') return;
+            document.querySelectorAll('.tab').forEach(function(x) { x.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach(function(x) { x.classList.remove('active'); });
+            t.classList.add('active');
+            var target = D('tab-' + t.dataset.tab);
+            if (target) target.classList.add('active');
+        };
+    });
+});
+
+// ===== Auth =====
+function openAuth(tab){
+  document.getElementById('authOverlay').classList.add('show');
+  switchPopupTab(tab||'login');
+}
+function closeAuth(){
+  document.getElementById('authOverlay').classList.remove('show');
+}
+function switchPopupTab(tab){
+  var el;
+  el=document.getElementById('popup-login'); if(el)el.style.display='none';
+  el=document.getElementById('popup-register'); if(el)el.style.display='none';
+  el=document.getElementById('popup-reset'); if(el)el.style.display='none';
+  if(tab==='login'){el=document.getElementById('popup-login'); if(el)el.style.display='block';}
+  else if(tab==='register'){el=document.getElementById('popup-register'); if(el)el.style.display='block';}
+  else{el=document.getElementById('popup-reset'); if(el)el.style.display='block';}
+}
+function popupMsg(el,text,type){
+  el.textContent=text;el.className='msg '+type;
+  setTimeout(function(){el.className='msg'},4000);
+}
+async function popupLogin(){
+  var u=document.getElementById('popupLoginUser').value.trim();
+  var p=document.getElementById('popupLoginPass').value;
+  var msg=document.getElementById('popupLoginMsg');
+  var spin=document.getElementById('popupLoginSpinner');
+  if(!u||!p){popupMsg(msg,'املأ الحقول','error');return}
+  spin.style.display='block';
+  try{
+    var r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    var d=await r.json();
+    if(d.success){
+      localStorage.setItem('token',d.token);
+      document.getElementById('loginIcon').style.display='none';
+      var ud=document.getElementById('userDisplay');
+      try{var pl=JSON.parse(atob(d.token.split('.')[1]));ud.textContent='👤 '+pl.user_id;ud.style.display='inline';ud.onclick=function(e){e.stopPropagation();showLogoutPopup();};}catch(e){}
+      popupMsg(msg,'تم الدخول','success');
+      setTimeout(closeAuth,800);
+    }else{
+      var err=d.error||'خطأ';
+      if(err.includes('Invalid'))err='بيانات خاطئة';
+      popupMsg(msg,err,'error');
+    document.getElementById('popupLoginUser').value='';
+    document.getElementById('popupLoginPass').value='';
+    }
+  }catch(e){popupMsg(msg,'خطأ في الاتصال','error')}
+  spin.style.display='none';
+}
+async function popupRegister(){
+  var u=document.getElementById('popupRegUser').value.trim();
+  var e=document.getElementById('popupRegEmail').value.trim();
+  var p=document.getElementById('popupRegPass').value;
+  var msg=document.getElementById('popupRegMsg');
+  var spin=document.getElementById('popupRegSpinner');
+  if(!u||!e||!p){popupMsg(msg,'املأ الحقول','error');return}
+  if(u.length<3){popupMsg(msg,'الاسم 3 أحرف','error');return}
+  if(!e.includes('@')){popupMsg(msg,'بريد خطأ','error');return}
+  if(p.length<3){popupMsg(msg,'كلمة مرور قصيرة','error');return}
+  spin.style.display='block';
+  try{
+    var r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,email:e,password:p})});
+    var d=await r.json();
+    if(d.success){
+      if(d.token)localStorage.setItem('token',d.token);
+      document.getElementById('loginIcon').style.display='none';
+      popupMsg(msg,'تم إنشاء الحساب','success');
+      setTimeout(closeAuth,800);
+    }else{popupMsg(msg,d.error||'خطأ','error')}
+  }catch(ex){popupMsg(msg,'خطأ في الاتصال','error')}
+  spin.style.display='none';
+}
+async function popupForgotPassword(){
+  var e=document.getElementById('popupResetEmail').value.trim();
+  var msg=document.getElementById('popupResetMsg');
+  var spin=document.getElementById('popupResetSpinner');
+  if(!e){popupMsg(msg,'أدخل بريدك','error');return}
+  spin.style.display='block';
+  try{
+    var r=await fetch('/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})});
+    var d=await r.json();
+    if(d.success){popupMsg(msg,'تم الإرسال','success');if(d.username)document.getElementById('popupResetEmail').dataset.username=d.username;document.getElementById('resetStep1').style.display='none';document.getElementById('resetStep2').style.display='block';}
+    else popupMsg(msg,d.error||'بريد غير مسجل','error');
+  }catch(ex){popupMsg(msg,'خطأ','error')}
+  spin.style.display='none';
+}
+
+async function popupVerifyCode(){
+  var code=document.getElementById('popupResetCode').value.trim();
+  var email=document.getElementById('popupResetEmail').value.trim();
+  var user=document.getElementById('popupResetEmail').dataset.username||email.split('@')[0];
+  var msg=document.getElementById('popupResetMsg2');
+  var spin=document.getElementById('popupResetSpinner2');
+  if(!code){popupMsg(msg,'أدخل الرمز','error');return}
+  spin.style.display='block';
+  try{
+    var r=await fetch('/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user,code:code})});
+    var d=await r.json();
+    if(d.success){popupMsg(msg,'الرمز صحيح','success');document.getElementById('resetStep2').style.display='none';document.getElementById('resetStep3').style.display='block'}
+    else{popupMsg(msg,d.error||'الرمز غير صحيح','error')}
+  }catch(ex){popupMsg(msg,'خطأ في الاتصال','error')}
+  spin.style.display='none';
+}
+
+async function popupResetPassword(){
+  var pass=document.getElementById('popupResetNewPass').value.trim();
+  var email=document.getElementById('popupResetEmail').value.trim();
+  var user=document.getElementById('popupResetEmail').dataset.username||email.split('@')[0];
+  var msg=document.getElementById('popupResetMsg3');
+  var spin=document.getElementById('popupResetSpinner3');
+  if(!pass){popupMsg(msg,'أدخل كلمة المرور','error');return}
+  spin.style.display='block';
+  try{
+    var r=await fetch('/reset-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user,password:pass})});
+    var d=await r.json();
+    if(d.success){popupMsg(msg,'تم تغيير كلمة المرور بنجاح','success');setTimeout(function(){switchPopupTab('login');document.getElementById('resetStep1').style.display='block';document.getElementById('resetStep3').style.display='none'},1500)}
+    else{popupMsg(msg,d.error||'فشل','error')}
+  }catch(ex){popupMsg(msg,'خطأ في الاتصال','error')}
+  spin.style.display='none';
+}
+
+function checkAuth(){
+  var t=localStorage.getItem('token');
+  if(t){
+    document.getElementById('loginIcon').style.display='none';
+    var ud=document.getElementById('userDisplay');
+    if(ud){
+      try{var pl=JSON.parse(atob(t.split('.')[1]));ud.textContent='👤 '+pl.user_id;ud.style.display='inline';ud.onclick=function(e){e.stopPropagation();showLogoutPopup();};
+      ud.onclick=function(){
+        showLogoutPopup();
+      };}catch(e){}
+    }
   }else{
-    s.style.display='block';s.style.background='#059669';s.textContent=Txt('tapToInstall');
-    setTimeout(function(){s.style.display='none'},3000);
+    document.getElementById('loginIcon').style.display='inline';
+    var ud=document.getElementById('userDisplay');if(ud)ud.style.display='none';
   }
 }
-
-var dropzone=D('dropzone'),fileInput=D('fileInput');
-if(dropzone&&fileInput){
-  dropzone.onclick=function(){fileInput.click()};
-  dropzone.ondragover=function(e){e.preventDefault();dropzone.classList.add('dragover')};
-  dropzone.ondragleave=function(){dropzone.classList.remove('dragover')};
-  dropzone.ondrop=function(e){e.preventDefault();dropzone.classList.remove('dragover');addFiles(e.dataTransfer.files)};
-  fileInput.onchange=function(e){addFiles(e.target.files)};
-}
-
-function addFiles(fl){for(var i=0;i<fl.length;i++){var f=fl[i];if(!files.find(function(x){return x.name==f.name}))files.push({name:f.name,file:f})}showFiles()}
-function showFiles(){
-  var h='';for(var i=0;i<files.length;i++){h+='<span class="file-item" onclick="analyzeOne('+i+')">'+files[i].name+' <span onclick="event.stopPropagation();removeFile('+i+')" style="color:#f472b6;cursor:pointer">×</span></span>'}
-  D('fileList').innerHTML=h;var btn=D('actionBtns');if(btn)btn.style.display=files.length?'flex':'none'
-}
-function removeFile(i){files.splice(i,1);showFiles()}
-function clearAll(){files=[];showFiles();D('resultsArea').style.display='none';D('statsBar').style.display='none';allDocs={}}
-
-function showStats(d){
-  D('statFiles').textContent=d.files_analyzed||0;
-  D('statFuncs').textContent=d.total_functions||0;
-  D('statClasses').textContent=d.total_classes||0;
-  D('statLines').textContent=d.total_lines||0;
-  D('statsBar').style.display='flex';
-}
-
-async function analyzeOne(i){
-  var f=files[i];if(!f)return;
-  D('loading').style.display='block';D('resultsArea').style.display='none';
-  try{
-    var text=await f.file.text();
-    await fetch('/upload',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify({files:[{filename:f.name,content:text}]})});
-    var r=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify({filenames:[f.name],mode:'single',language:currentLang,doc_types:['readme','api','wiki','changelog']})});
-    var d=await r.json();
-    if(d.success){allDocs=d.docs;analysisData=d.stats;D('resultsArea').style.display='block';showStats(d.stats);renderAllTabs();applyLang()}
-  }catch(e){alert(e.message)}
-  D('loading').style.display='none';
-}
-
-async function generateAll(){
-  if(!files.length){alert(Txt('selectFiles'));return}
-  D('loading').style.display='block';D('resultsArea').style.display='none';
-  try{
-    var uploadData={files:[]};
-    for(var i=0;i<files.length;i++){uploadData.files.push({filename:files[i].name,content:await files[i].file.text()})}
-    await fetch('/upload',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify(uploadData)});
-    var r=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify({filenames:files.map(function(f){return f.name}),mode:'merge',language:currentLang,doc_types:['readme','api','wiki','changelog']})});
-    var d=await r.json();
-    if(d.success){allDocs=d.docs;analysisData=d.stats;D('resultsArea').style.display='block';showStats(d.stats);renderAllTabs();applyLang()}
-    else{alert(d.error||Txt('fail'))}
-  }catch(e){alert(e.message)}
-  D('loading').style.display='none';
-}
-
-function renderAllTabs(){
-  renderOverview();renderReadme();renderArchitecture();
-  renderApiDocs();renderFiles();renderProduction();
-}
-
-function renderOverview(){
-  var d=analysisData;var funcs=d.total_functions||0;var classes=d.total_classes||0;var fls=d.files_analyzed||1;var lns=d.total_lines||0;
-  var h='<div style="padding:10px"><div class="overview-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:15px 0">';
-  h+='<div style="background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:15px;text-align:center"><div style="font-size:1.8em;color:#7c3aed;font-weight:bold">'+fls+'</div><div style="color:#888;font-size:12px">'+Txt('filesLbl')+'</div></div>';
-  h+='<div style="background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:15px;text-align:center"><div style="font-size:1.8em;color:#7c3aed;font-weight:bold">'+funcs+'</div><div style="color:#888;font-size:12px">'+Txt('funcs')+'</div></div>';
-  h+='<div style="background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:15px;text-align:center"><div style="font-size:1.8em;color:#7c3aed;font-weight:bold">'+classes+'</div><div style="color:#888;font-size:12px">'+Txt('classes')+'</div></div>';
-  h+='<div style="background:#1a1a2e;border:1px solid #333;border-radius:10px;padding:15px;text-align:center"><div style="font-size:1.8em;color:#7c3aed;font-weight:bold">'+lns+'</div><div style="color:#888;font-size:12px">'+Txt('lines')+'</div></div>';
-  h+='</div>';
-  h+='<table style="width:100%;margin-top:15px;border-collapse:collapse">';
-  h+='<tr><td style="color:#888;padding:4px">'+Txt('totalFiles')+'</td><td>'+fls+'</td></tr>';
-  h+='<tr><td style="color:#888;padding:4px">'+Txt('totalFuncs')+'</td><td>'+funcs+'</td></tr>';
-  h+='<tr><td style="color:#888;padding:4px">'+Txt('totalClasses')+'</td><td>'+classes+'</td></tr>';
-  h+='<tr><td style="color:#888;padding:4px">'+Txt('totalLines')+'</td><td>'+lns+'</td></tr>';
-  h+='</table>';
-  h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm btn-secondary" onclick="copyCurrentTab()">'+Txt('copyTab')+'</button></div></div>';
-  D('tab-overview').innerHTML=h;
-}
-
-function renderReadme(){
-  var h='<div style="padding:10px">';
-  for(var k in allDocs){if(k.toLowerCase().indexOf('readme')>=0){h+=fmt(allDocs[k]);break}}
-  if(h==='<div style="padding:10px">')h+='<p style="color:#555">'+Txt('noContent')+'</p>';
-  h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm btn-secondary" onclick="copyCurrentTab()">'+Txt('copyTab')+'</button></div></div>';
-  D('tab-readme').innerHTML=h;
-}
-
-function renderArchitecture(){
-  var h='<div style="padding:10px"><h3 style="color:#a78bfa">🏗️ '+Txt('projectStructure')+'</h3>';
-  for(var k in allDocs){if(k.toLowerCase().indexOf('wiki')>=0){h+=fmt(allDocs[k]);break}}
-  if(h==='<div style="padding:10px"><h3 style="color:#a78bfa">🏗️ '+Txt('projectStructure')+'</h3>')h+='<p style="color:#555">'+Txt('noContent')+'</p>';
-  h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm btn-secondary" onclick="copyCurrentTab()">'+Txt('copyTab')+'</button></div></div>';
-  D('tab-architecture').innerHTML=h;
-}
-
-function renderApiDocs(){
-  var h='<div style="padding:10px">';
-  for(var k in allDocs){if(k.toLowerCase().indexOf('api')>=0){h+=fmt(allDocs[k]);break}}
-  if(h==='<div style="padding:10px">')h+='<p style="color:#555">'+Txt('noContent')+'</p>';
-  h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm btn-secondary" onclick="copyCurrentTab()">'+Txt('copyTab')+'</button></div></div>';
-  D('tab-api').innerHTML=h;
-}
-
-function renderFiles(){
-  var d=analysisData;
-  var h='<div style="padding:10px"><h3 style="color:#a78bfa">📄 '+Txt('files')+' ('+(d.files_analyzed||0)+')</h3>';
-  h+='<p style="color:#888">'+Txt('totalFiles')+': '+(d.files_analyzed||0)+' | '+Txt('totalLines')+': '+(d.total_lines||0)+'</p>';
-  h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm btn-secondary" onclick="copyCurrentTab()">'+Txt('copyTab')+'</button></div></div>';
-  D('tab-files').innerHTML=h;
-}
-
-function renderProduction(){
-  var d=analysisData;var score=0;var checks=[];
-  var hasFuncs=(d.total_functions||0)>0;
-  var hasReadme=allDocs['README.md']&&allDocs['README.md'].length>100;
-  var hasApi=allDocs['API_DOCS.md']&&allDocs['API_DOCS.md'].length>100;
-  var hasClasses=(d.total_classes||0)>0;
-  var hasFiles=(d.files_analyzed||0)>1;
-
-  if(hasFuncs){score+=2;checks.push({name:Txt('checkFunctions'),pass:true,msg:d.total_functions+' '+Txt('funcsFound')})}
-  else{checks.push({name:Txt('checkFunctions'),pass:false,msg:Txt('noFuncs')})}
-  if(hasReadme){score+=2;checks.push({name:Txt('checkReadme'),pass:true,msg:Txt('readmeOk')})}
-  else{checks.push({name:Txt('checkReadme'),pass:false,msg:Txt('readmeNo')})}
-  if(hasApi){score+=2;checks.push({name:Txt('checkApi'),pass:true,msg:Txt('apiOk')})}
-  else{checks.push({name:Txt('checkApi'),pass:false,msg:Txt('apiNo')})}
-  if(hasClasses){score+=2;checks.push({name:Txt('checkClasses'),pass:true,msg:d.total_classes+' '+Txt('classesOk')})}
-  else{checks.push({name:Txt('checkClasses'),pass:false,msg:Txt('classesNo')})}
-  if(hasFiles){score+=2;checks.push({name:Txt('checkSize'),pass:true,msg:d.files_analyzed+' '+Txt('sizeOk')})}
-  else{checks.push({name:Txt('checkSize'),pass:false,msg:Txt('sizeNo')})}
-
-  var cls=score>=8?'ready':(score>=5?'warn':'fail');
-  var label=score>=8?Txt('prodReady'):(score>=5?Txt('prodNeedsWork'):Txt('prodNotReady'));
-  var h='<div style="padding:10px"><h3 style="color:#a78bfa">'+Txt('prodTitle')+'</h3>';
-  h+='<div style="text-align:center;font-size:3em;font-weight:bold;margin:10px 0;color:'+(score>=8?'#22c55e':(score>=5?'#eab308':'#ef4444'))+'">'+score+'/10</div>';
-  h+='<p style="text-align:center;color:#888;margin-bottom:15px">'+label+'</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">';
-  for(var i=0;i<checks.length;i++){var c=checks[i];h+='<div style="background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:12px;border-left:3px solid '+(c.pass?'#22c55e':'#ef4444')+'"><h4 style="color:#e0e0e0;font-size:13px">'+(c.pass?'✅':'❌')+' '+c.name+'</h4><p style="color:#888;font-size:11px">'+c.msg+'</p></div>'}
-  h+='</div>';
-  h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm btn-secondary" onclick="copyCurrentTab()">'+Txt('copyTab')+'</button></div></div>';
-  D('tab-production').innerHTML=h;
-}
-
-function fmt(t){
-  if(!t)return'';
-  return t.replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/### (.*)/g,'<h3>$1</h3>').replace(/## (.*)/g,'<h2>$1</h2>').replace(/# (.*)/g,'<h1>$1</h1>')
-    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>')
-    .replace(/!\[.*?\]\(.*?\)/g,'').replace(/\n/g,'<br>');
-}
-
-function copyCurrentTab(){
-  var el=D('tab-'+activeTab);if(!el)return;
-  navigator.clipboard.writeText(el.textContent||'').then(function(){
-    var t=D('copyToast');t.textContent=Txt('tabCopied');
-    t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000);
-  });
-}
-
-function copyTab(tab){activeTab=tab;copyCurrentTab()}
-
-function toggleHelp(){
-  var box=D('helpBox');var btn=D('btnHelp');
-  if(box.style.display=='none'||!box.style.display){box.style.display='block';if(btn)btn.textContent=Txt('hideSupported')}
-  else{box.style.display='none';if(btn)btn.textContent=Txt('showSupported')}
-}
-
-document.addEventListener('DOMContentLoaded',function(){
-  applyLang();
-  D('btnGenerateAll').onclick=generateAll;
-  D('btnClear').onclick=clearAll;
-  document.querySelectorAll('.tab').forEach(function(t){
-    t.onclick=function(){
-      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
-      document.querySelectorAll('.tab-content').forEach(function(x){x.classList.remove('active')});
-      t.classList.add('active');activeTab=t.dataset.tab;
-      D('tab-'+t.dataset.tab).classList.add('active');
-    }
-  });
-  D('btnMD').onclick=async function(){var r=await fetch('/export?format=markdown',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify({docs:allDocs})});if(r.ok){var b=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='docs.md';a.click()}};
-  D('btnHTML').onclick=async function(){var r=await fetch('/export?format=html',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify({docs:allDocs})});if(r.ok){var b=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='docs.html';a.click()}};
-  D('btnPDF').onclick=async function(){var r=await fetch('/export?format=pdf',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify({docs:allDocs})});if(r.ok){var b=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='docs.pdf';a.click()}else alert(Txt('pdfFail'))};
-  D('btnZIP').onclick=async function(){var r=await fetch('/export?format=zip',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(localStorage.getItem('token')||'')},body:JSON.stringify({docs:allDocs})});if(r.ok){var b=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='docs.zip';a.click()}else alert(Txt('zipFail'))};
-});
+document.addEventListener('DOMContentLoaded',checkAuth);

@@ -3,6 +3,14 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 from src.auth.email import send_email, send_verification, send_reset_password
 from src.auth.email import SMTP_HOST, SMTP_PORT, MAIL_USERNAME, MAIL_PASSWORD
 

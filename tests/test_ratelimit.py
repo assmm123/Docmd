@@ -4,6 +4,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.security.ratelimit import *
 from src.security.ratelimit import RateLimiter
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 class TestGet_limiter:
     def test_exists(self):
         assert callable(get_limiter)

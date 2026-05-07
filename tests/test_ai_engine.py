@@ -4,6 +4,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.core.ai_engine import *
 from src.core.ai_engine import KeyInfo, KeyManager, AIEngine
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 class TestGet_engine:
     def test_exists(self):
         assert callable(get_engine)

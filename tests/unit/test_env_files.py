@@ -3,6 +3,14 @@
 import os
 from pathlib import Path
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 BASE_DIR = Path(__file__).parent.parent.parent
 
 

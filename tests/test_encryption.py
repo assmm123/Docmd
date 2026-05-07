@@ -4,6 +4,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.security.encryption import *
 from src.security.encryption import SimpleEncryption, KeyVault
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 class TestHash_data:
     def test_exists(self):
         assert callable(hash_data)

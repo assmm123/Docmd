@@ -1,6 +1,8 @@
 import os
 import smtplib
 from email.mime.text import MIMEText
+from dotenv import load_dotenv
+load_dotenv()
 
 SMTP_HOST = 'smtp.gmail.com'
 SMTP_PORT = 587
@@ -12,7 +14,6 @@ def send_email(to, subject, body):
     msg['Subject'] = subject
     msg['From'] = MAIL_USERNAME
     msg['To'] = to
-    
     try:
         server = smtplib.SMTP(SMTP_HOST, SMTP_PORT)
         server.starttls()

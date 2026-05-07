@@ -4,6 +4,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.core.analyzer import *
 from src.core.analyzer import PythonAnalyzer, JavaScriptAnalyzer, HTMLAnalyzer, CSSAnalyzer, JSONAnalyzer, GeneralAnalyzer
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 SAMPLE_PY = "def hello():\n    return 'world'\n"
 SAMPLE_JS = "function hello() { return 'world'; }"
 SAMPLE_HTML = "<html><body><h1>Test</h1></body></html>"

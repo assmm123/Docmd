@@ -8,6 +8,14 @@ def test_detect_language():
     assert detect_language('style.css') == 'CSS'
     assert detect_language('unknown.xyz') == 'Unknown'
 
+
+@pytest.fixture
+def test_setup():
+    """Auto-generated fixture"""
+    # TODO: add proper setup
+    yield
+    # TODO: add proper teardown
+
 def test_sanitize_filename():
     from src.security.validator import sanitize_filename
     assert sanitize_filename('../../../etc/passwd') == 'passwd'
